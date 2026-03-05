@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>IndiaGovToday</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Mono:wght@400;500&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root {
+            --y: #FFE500;
+            --b: #0A0A0A;
+            --w: #fff;
+            --off: #F6F5F1;
+            --dim: #999;
+            --bdr: #E6E6E6;
+            --ease: cubic-bezier(.22, 1, .36, 1);
+        }
+
+        /* ── cursor desktop only ── */
+        @media(pointer:fine) {
+            body {
+                cursor: none
+            }
+
+            #dot,
+            #ring {
+                display: block !important
+            }
+        }
+
+        #dot,
+        #ring {
+            display: none;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%)
+        }
+
+        #dot {
+            width: 8px;
+            height: 8px;
+            background: var(--y);
+            border-radius: 50%;
+            transition: width .16s, height .16s, background .16s
+        }
+
+        #ring {
+            width: 32px;
+            height: 32px;
+            border: 1.5px solid rgba(255, 229, 0, .35);
+            border-radius: 50%;
+            z-index: 9998;
+            transition: width .26s var(--ease), height .26s var(--ease), border-color .18s
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: var(--w);
+            color: var(--b);
+            font-family: 'DM Mono', monospace;
+            font-size: 16px
+        }
+
+        /* ════════════════════
+   PAGE GRID  100vw × 100vh
+   ════════════════════ */
+        .page {
+            width: 100vw;
+            height: 100vh;
+            display: grid;
+            grid-template-rows: 36px 60px 1fr;
+            grid-template-columns: 1fr 340px;
+            overflow: hidden;
+        }
+
+        /* ── TICKER ── */
+        .ticker {
+            grid-column: 1/3;
+            grid-row: 1;
+            background: #f8fafc;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid var(--bdr)
+        }
+
+        .tk {
+            display: flex;
+            width: max-content;
+            animation: scroll 34s linear infinite
+        }
+
+        .tk:hover {
+            animation-play-state: paused
+        }
+
+        @keyframes scroll {
+            from {
+                transform: translateX(0)
+            }
+
+            to {
+                transform: translateX(-50%)
+            }
+        }
+
+        .ti {
+            padding: 0 24px;
+            font-size: 11px;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: #475569;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-right: 1px solid rgba(0, 0, 0, .07);
+            transition: color .2s
+        }
+
+        .ti:hover {
+            color: #0f172a
+        }
+
+        .tnew {
+            background: var(--y);
+            color: var(--b);
+            font-size: 9px;
+            font-weight: 700;
+            padding: 2px 6px;
+            letter-spacing: .08em;
+            flex-shrink: 0
+        }
+
+        /* ── NAV ── */
+        nav {
+            grid-column: 1/3;
+            grid-row: 2;
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            gap: 14px;
+            border-bottom: 1.5px solid var(--b);
+            background: var(--w);
+            position: relative;
+            z-index: 300;
+            height: 60px;
+        }
+
+        .logo {
+            flex-shrink: 0;
+            font-family: 'Syne', sans-serif;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -.03em;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0;
+        }
+
+        .logo-name {
+            color: var(--b)
+        }
+
+        .logo-today {
+            color: var(--b);
+            opacity: .45
+        }
+
+        /* search */
+        .nsrch {
+            flex: 1;
+            min-width: 0;
+            max-width: 420px;
+            display: flex;
+            border: 1.5px solid var(--b);
+            height: 38px;
+            transition: box-shadow .2s;
+        }
+
+        .nsrch:focus-within {
+            box-shadow: 3px 3px 0 var(--y)
+        }
+
+        .nsrch input {
+            flex: 1;
+            min-width: 0;
+            border: none;
+            outline: none;
+            padding: 0 13px;
+            font-size: 13px;
+            font-family: 'DM Mono', monospace;
+            background: transparent;
+            caret-color: var(--y);
+            color: var(--b)
+        }
+
+        .nsrch input::placeholder {
+            color: #ccc
+        }
+
+        .nsrch button {
+            background: var(--y);
+            border: none;
+            padding: 0 16px;
+            font-family: 'Syne', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            color: var(--b);
+            flex-shrink: 0;
+            transition: background .18s
+        }
+
+        .nsrch button:hover {
+            background: #f0d400
+        }
+
+        /* lang dropdown */
+        .langw {
+            position: relative;
+            flex-shrink: 0;
+            margin-left: auto
+        }
+
+        .lbtn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            border: 1.5px solid var(--bdr);
+            padding: 6px 13px;
+            height: 38px;
+            background: none;
+            cursor: pointer;
+            font-family: 'DM Mono', monospace;
+            color: var(--b);
+            white-space: nowrap;
+            transition: border-color .18s
+        }
+
+        .lbtn:hover {
+            border-color: var(--b)
+        }
+
+        .ldrop {
+            position: absolute;
+            top: calc(100%+5px);
+            right: 0;
+            background: var(--w);
+            border: 1.5px solid var(--b);
+            min-width: 175px;
+            z-index: 500;
+            box-shadow: 4px 4px 0 var(--y);
+            display: none
+        }
+
+        .ldrop.open {
+            display: block;
+            animation: dIn .18s var(--ease)
+        }
+
+        @keyframes dIn {
+            from {
+                opacity: 0;
+                transform: translateY(-8px)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .lo {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 11px 15px;
+            font-size: 13px;
+            cursor: pointer;
+            border-bottom: 1px solid var(--bdr);
+            transition: background .12s;
+            color: var(--b)
+        }
+
+        .lo:last-child {
+            border-bottom: none
+        }
+
+        .lo:hover,
+        .lo.on {
+            background: var(--y)
+        }
+
+        .lscr {
+            color: var(--dim);
+            font-size: 14px
+        }
+
+        /* ══════════════════
+   LEFT: FEED
+   ══════════════════ */
+        .feed {
+            grid-column: 1;
+            grid-row: 3;
+            display: flex;
+            flex-direction: column;
+            border-right: 1.5px solid var(--b);
+            overflow: hidden;
+        }
+
+        .fhd-a {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 11px 20px;
+            border-bottom: 1px solid var(--bdr);
+            flex-shrink: 0;
+        }
+
+        .fhd-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: .03em;
+            color: var(--b)
+        }
+
+        .fhd-updated {
+            font-size: 11px;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--dim)
+        }
+
+        .fhd-b {
+            display: flex;
+            align-items: center;
+            border-bottom: 1.5px solid var(--b);
+            flex-shrink: 0;
+            height: 42px;
+            overflow: hidden;
+        }
+
+        .fhd-seg {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0 14px;
+            flex-shrink: 0
+        }
+
+        .fhd-lbl {
+            font-size: 10px;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: var(--dim);
+            white-space: nowrap;
+            flex-shrink: 0
+        }
+
+        .fhd-date {
+            border: none;
+            outline: none;
+            font-family: 'DM Mono', monospace;
+            font-size: 12px;
+            color: var(--b);
+            background: transparent;
+            cursor: pointer;
+            width: 110px;
+        }
+
+        .fhd-date::-webkit-calendar-picker-indicator {
+            opacity: .32;
+            cursor: pointer;
+            width: 13px
+        }
+
+        .fhd-arr {
+            font-size: 13px;
+            color: var(--dim);
+            flex-shrink: 0;
+            padding: 0 6px
+        }
+
+        .fhd-pipe {
+            width: 1px;
+            background: var(--bdr);
+            align-self: stretch;
+            margin: 8px 0;
+            flex-shrink: 0
+        }
+
+        .fhd-dept {
+            flex: 1;
+            min-width: 0;
+            border: none;
+            outline: none;
+            font-family: 'DM Mono', monospace;
+            font-size: 12px;
+            color: var(--b);
+            background: transparent;
+            cursor: pointer;
+            padding: 0 14px;
+            appearance: none;
+            -webkit-appearance: none;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg width='9' height='5' viewBox='0 0 9 5' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l3.5 3L8 1' stroke='%23bbb' stroke-width='1.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 26px;
+        }
+
+        .fhd-c {
+            display: flex;
+            overflow-x: auto;
+            scrollbar-width: none;
+            border-bottom: 1.5px solid var(--b);
+            flex-shrink: 0
+        }
+
+        .fhd-c::-webkit-scrollbar {
+            display: none
+        }
+
+        .rtab {
+            font-size: 10px;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            padding: 8px 14px;
+            border: none;
+            border-right: 1px solid var(--bdr);
+            background: none;
+            cursor: pointer;
+            font-family: 'DM Mono', monospace;
+            color: var(--dim);
+            white-space: nowrap;
+            transition: all .14s;
+            flex-shrink: 0
+        }
+
+        .rtab:hover {
+            background: var(--off);
+            color: var(--b)
+        }
+
+        .rtab.on {
+            background: var(--b);
+            color: var(--y)
+        }
+
+        /* ── ANNOUNCEMENT LIST ── */
+        .alist {
+            flex: 1;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #ccc transparent;
+            overscroll-behavior: contain
+        }
+
+        .alist::-webkit-scrollbar {
+            width: 3px
+        }
+
+        .alist::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 2px
+        }
+
+        .ar {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--bdr);
+            cursor: default;
+            position: relative;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            background: var(--w);
+            opacity: 0;
+            transform: translateX(-16px);
+        }
+
+        .ar.in {
+            opacity: 1;
+            transform: none;
+            transition: opacity .46s var(--ease), transform .46s var(--ease);
+        }
+
+        .ar-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 0
+        }
+
+        .ar-top {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap
+        }
+
+        .ar-dept {
+            font-size: 10px;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            background: var(--b);
+            color: var(--w);
+            padding: 3px 8px;
+            flex-shrink: 0
+        }
+
+        .ar-state {
+            font-size: 10px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--dim);
+            padding: 3px 8px;
+            border: 1px solid var(--bdr)
+        }
+
+        .ar-new {
+            background: var(--y);
+            color: var(--b);
+            font-size: 9px;
+            font-weight: 700;
+            padding: 2px 7px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            animation: npop .36s var(--ease)
+        }
+
+        @keyframes npop {
+            from {
+                transform: scale(.65);
+                opacity: 0
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1
+            }
+        }
+
+        .ar-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 15px;
+            line-height: 1.46;
+            font-weight: 700;
+            color: var(--b)
+        }
+
+        .ar-desc {
+            font-size: 12px;
+            line-height: 1.65;
+            color: var(--dim);
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical
+        }
+
+        .ar-foot {
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .ar-date {
+            font-size: 11px;
+            color: var(--dim);
+            letter-spacing: .04em
+        }
+
+        .ar-type {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 10px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--dim)
+        }
+
+        .dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            flex-shrink: 0
+        }
+
+        .dc {
+            background: #3b82f6
+        }
+
+        .do {
+            background: #f97316
+        }
+
+        .dn {
+            background: #22c55e
+        }
+
+        .da {
+            background: #a855f7
+        }
+
+        .ar-arr {
+            display: none
+        }
+
+        /* ══════════════════
+   RIGHT PANEL
+   ══════════════════ */
+        .right {
+            grid-column: 2;
+            grid-row: 3;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden
+        }
+
+        .hero {
+            flex: 1;
+            background: var(--y);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 26px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hr1,
+        .hr2,
+        .hr3 {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(0, 0, 0, .07);
+            pointer-events: none
+        }
+
+        .hr1 {
+            width: 280px;
+            height: 280px;
+            top: -80px;
+            right: -80px;
+            animation: rg 9s ease-in-out infinite
+        }
+
+        .hr2 {
+            width: 175px;
+            height: 175px;
+            top: -28px;
+            right: -28px;
+            animation: rg 6.5s ease-in-out infinite .5s
+        }
+
+        .hr3 {
+            width: 90px;
+            height: 90px;
+            top: 12px;
+            right: 12px;
+            animation: rg 4s ease-in-out infinite 1s
+        }
+
+        @keyframes rg {
+
+            0%,
+            100% {
+                transform: scale(1) rotate(0)
+            }
+
+            50% {
+                transform: scale(1.07) rotate(5deg)
+            }
+        }
+
+        .hdots {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden
+        }
+
+        .hd {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, .14);
+            animation: hdf var(--d, 6s) ease-in-out infinite var(--dl, 0s)
+        }
+
+        @keyframes hdf {
+
+            0%,
+            100% {
+                transform: translate(0, 0)
+            }
+
+            50% {
+                transform: translate(var(--x, 8px), var(--y2, -9px))
+            }
+        }
+
+        .htag {
+            font-size: 11px;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            color: rgba(0, 0, 0, .38);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            position: relative;
+            z-index: 1
+        }
+
+        .htag::before {
+            content: '';
+            width: 14px;
+            height: 1px;
+            background: rgba(0, 0, 0, .28)
+        }
+
+        .hh {
+            font-family: 'Syne', sans-serif;
+            font-size: 38px;
+            font-weight: 800;
+            line-height: .9;
+            letter-spacing: -.05em;
+            color: var(--b);
+            position: relative;
+            z-index: 1;
+            animation: hup .8s .3s var(--ease) both
+        }
+
+        @keyframes hup {
+            from {
+                opacity: 0;
+                transform: translateY(18px)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .hh em {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-weight: 400;
+            font-size: 33px;
+            display: block;
+            color: rgba(0, 0, 0, .5)
+        }
+
+        .hp {
+            font-size: 12px;
+            line-height: 1.72;
+            color: rgba(0, 0, 0, .48);
+            margin-top: 13px;
+            position: relative;
+            z-index: 1;
+            animation: hup .8s .5s var(--ease) both
+        }
+
+        /* subscribe */
+        .sub {
+            flex-shrink: 0;
+            border-top: 1.5px solid var(--b);
+            padding: 18px 22px;
+            background: var(--w);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            animation: sup .6s .65s var(--ease) both
+        }
+
+        @keyframes sup {
+            from {
+                opacity: 0;
+                transform: translateY(12px)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .sub-h {
+            font-family: 'Syne', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .sub-icon {
+            font-size: 15px;
+            animation: wig 3s ease-in-out infinite 2.5s
+        }
+
+        @keyframes wig {
+
+            0%,
+            90%,
+            100% {
+                transform: rotate(0)
+            }
+
+            93% {
+                transform: rotate(-11deg)
+            }
+
+            96% {
+                transform: rotate(9deg)
+            }
+
+            99% {
+                transform: rotate(-4deg)
+            }
+        }
+
+        .sub-row {
+            display: flex;
+            border: 1.5px solid var(--b);
+            overflow: hidden;
+            height: 38px;
+            transition: box-shadow .18s
+        }
+
+        .sub-row:focus-within {
+            box-shadow: 3px 3px 0 var(--y)
+        }
+
+        .sub-row input {
+            flex: 1;
+            border: none;
+            outline: none;
+            padding: 0 13px;
+            font-size: 12px;
+            font-family: 'DM Mono', monospace;
+            background: transparent;
+            caret-color: var(--y)
+        }
+
+        .sub-row input::placeholder {
+            color: #bbb
+        }
+
+        .sub-row button {
+            background: var(--y);
+            border: none;
+            padding: 0 15px;
+            font-family: 'Syne', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            color: var(--b);
+            flex-shrink: 0;
+            transition: background .18s
+        }
+
+        .sub-row button:hover {
+            background: #f0d400
+        }
+
+        /* ════════════════════
+   RESPONSIVE — TABLET & MOBILE
+   ════════════════════ */
+        @media(max-width:760px) {
+
+            html,
+            body {
+                overflow: auto
+            }
+
+            .page {
+                width: 100%;
+                height: auto;
+                grid-template-columns: 1fr;
+                grid-template-rows: 36px auto 1fr auto;
+                overflow: visible;
+            }
+
+            .ticker {
+                grid-column: 1;
+                grid-row: 1
+            }
+
+            .ti {
+                font-size: 10px;
+                padding: 0 16px
+            }
+
+            nav {
+                grid-column: 1;
+                grid-row: 2;
+                flex-wrap: wrap;
+                height: auto;
+                padding: 12px 16px;
+                gap: 10px
+            }
+
+            .logo {
+                order: 1;
+                font-size: 18px
+            }
+
+            .langw {
+                order: 2;
+                margin-left: auto
+            }
+
+            .nsrch {
+                order: 3;
+                max-width: none;
+                width: 100%;
+                flex-basis: 100%
+            }
+
+            .nsrch input,
+            .nsrch button {
+                font-size: 14px
+            }
+
+            .feed {
+                grid-column: 1;
+                grid-row: 3;
+                border-right: none;
+                border-bottom: 1.5px solid var(--b);
+                height: calc(100svh - 36px - 80px);
+                min-height: 400px;
+            }
+
+            .fhd-title {
+                font-size: 15px
+            }
+
+            .fhd-lbl {
+                font-size: 10px
+            }
+
+            .fhd-date,
+            .fhd-dept {
+                font-size: 13px
+            }
+
+            .rtab {
+                font-size: 10px;
+                padding: 8px 12px
+            }
+
+            .ar {
+                padding: 14px 16px
+            }
+
+            .ar-title {
+                font-size: 15px
+            }
+
+            .ar-desc {
+                font-size: 12px
+            }
+
+            .ar-dept,
+            .ar-state {
+                font-size: 10px
+            }
+
+            .ar-date {
+                font-size: 11px
+            }
+
+            .ar-type {
+                font-size: 10px
+            }
+
+            .right {
+                grid-column: 1;
+                grid-row: 4;
+                height: auto
+            }
+
+            .hero {
+                min-height: 220px;
+                flex: none;
+                padding: 22px
+            }
+
+            .hh {
+                font-size: 32px
+            }
+
+            .hh em {
+                font-size: 27px
+            }
+
+            .hp {
+                font-size: 12px
+            }
+
+            .htag {
+                font-size: 10px
+            }
+
+            .sub-h {
+                font-size: 13px
+            }
+
+            .sub-row input,
+            .sub-row button {
+                font-size: 13px
+            }
+        }
+
+        @media(max-width:440px) {
+            .ti {
+                font-size: 9px;
+                padding: 0 12px
+            }
+
+            .logo {
+                font-size: 16px
+            }
+
+            .fhd-seg {
+                padding: 0 8px
+            }
+
+            .fhd-lbl {
+                font-size: 9px
+            }
+
+            .fhd-date,
+            .fhd-dept {
+                font-size: 12px
+            }
+
+            .fhd-date {
+                width: 90px
+            }
+
+            .rtab {
+                font-size: 9px;
+                padding: 7px 10px
+            }
+
+            .ar {
+                padding: 12px 14px
+            }
+
+            .ar-title {
+                font-size: 14px
+            }
+
+            .ar-desc {
+                font-size: 11px
+            }
+
+            .hh {
+                font-size: 26px
+            }
+
+            .hh em {
+                font-size: 22px
+            }
+
+            .hp {
+                font-size: 11px
+            }
+
+            .sub-h {
+                font-size: 12px
+            }
+
+            .sub-row input,
+            .sub-row button {
+                font-size: 12px
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="dot"></div>
+    <div id="ring"></div>
+
+    <div class="page">
+
+        <!-- TICKER -->
+        <div class="ticker">
+            <div class="tk">
+                <div class="ti"><span class="tnew">New</span> Finance Min — Vivad se Vishwas Revised 2025</div>
+                <div class="ti">Railway Board — Summer Timetable April 2025</div>
+                <div class="ti"><span class="tnew">New</span> CBSE — Board Exam Regulations Updated</div>
+                <div class="ti">MoHFW — Pulse Polio Drive March 2025</div>
+                <div class="ti">UPSC — Civil Services Interview Dates Released</div>
+                <div class="ti">Dept Revenue — GST Rate Amendment</div>
+                <div class="ti">MeitY — AI Governance Draft Consultation</div>
+                <div class="ti">Karnataka — Gruha Jyoti Extended 2026</div>
+                <div class="ti"><span class="tnew">New</span> Finance Min — Vivad se Vishwas Revised 2025</div>
+                <div class="ti">Railway Board — Summer Timetable April 2025</div>
+                <div class="ti"><span class="tnew">New</span> CBSE — Board Exam Regulations Updated</div>
+                <div class="ti">MoHFW — Pulse Polio Drive March 2025</div>
+                <div class="ti">UPSC — Civil Services Interview Dates Released</div>
+                <div class="ti">Dept Revenue — GST Rate Amendment</div>
+                <div class="ti">MeitY — AI Governance Draft Consultation</div>
+                <div class="ti">Karnataka — Gruha Jyoti Extended 2026</div>
+            </div>
+        </div>
+
+        <!-- NAV -->
+        <nav>
+            <a href="#" class="logo">
+                <span class="logo-name">IndiaGov</span><span class="logo-today">Today</span>
+            </a>
+            <div class="nsrch">
+                <input type="text" id="q" placeholder="Search ministry, circular, state…" />
+                <button>Search</button>
+            </div>
+            <div class="langw">
+                <button class="lbtn" id="lb" onclick="toggleL(event)">🌐 <span id="ll">EN</span> ▾</button>
+                <div class="ldrop" id="ld">
+                    <div class="lo on" onclick="setL('EN',this)">English <span class="lscr">A</span></div>
+                    <div class="lo" onclick="setL('HI',this)">हिन्दी <span class="lscr">अ</span></div>
+                    <div class="lo" onclick="setL('BN',this)">বাংলা <span class="lscr">অ</span></div>
+                    <div class="lo" onclick="setL('TA',this)">தமிழ் <span class="lscr">அ</span></div>
+                    <div class="lo" onclick="setL('TE',this)">తెలుగు <span class="lscr">అ</span></div>
+                    <div class="lo" onclick="setL('MR',this)">मराठी <span class="lscr">अ</span></div>
+                    <div class="lo" onclick="setL('GU',this)">ગુજરાતી <span class="lscr">અ</span></div>
+                    <div class="lo" onclick="setL('KN',this)">ಕನ್ನಡ <span class="lscr">ಅ</span></div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- ══ LEFT: FEED ══ -->
+        <div class="feed">
+
+            <div class="fhd-a">
+                <span class="fhd-title">Latest Announcements</span>
+                <span class="fhd-updated">Updated today</span>
+            </div>
+
+            <div class="fhd-b">
+                <div class="fhd-seg">
+                    <span class="fhd-lbl">From</span>
+                    <input type="date" class="fhd-date" id="dFrom" value="2025-01-01" onchange="applyF()" />
+                </div>
+                <span class="fhd-arr">→</span>
+                <div class="fhd-seg">
+                    <span class="fhd-lbl">To</span>
+                    <input type="date" class="fhd-date" id="dTo" value="2025-02-28" onchange="applyF()" />
+                </div>
+                <div class="fhd-pipe"></div>
+                <select class="fhd-dept" id="dSel" onchange="applyF()">
+                    <option value="">All Departments</option>
+                    <option>Ministry of Finance</option>
+                    <option>Railway Board</option>
+                    <option>MoHFW</option>
+                    <option>CBSE</option>
+                    <option>Dept. of Revenue</option>
+                    <option>UPSC</option>
+                    <option>MeitY</option>
+                    <option>Ministry of Education</option>
+                    <option>Govt of Maharashtra</option>
+                    <option>Govt of Karnataka</option>
+                    <option>Govt of Tamil Nadu</option>
+                </select>
+            </div>
+
+            <div class="fhd-c">
+                <button class="rtab on" onclick="rt(this)">All</button>
+                <button class="rtab" onclick="rt(this)">Central</button>
+                <button class="rtab" onclick="rt(this)">Delhi</button>
+                <button class="rtab" onclick="rt(this)">Maharashtra</button>
+                <button class="rtab" onclick="rt(this)">Karnataka</button>
+                <button class="rtab" onclick="rt(this)">Tamil Nadu</button>
+                <button class="rtab" onclick="rt(this)">West Bengal</button>
+                <button class="rtab" onclick="rt(this)">UP</button>
+                <button class="rtab" onclick="rt(this)">Finance</button>
+                <button class="rtab" onclick="rt(this)">Health</button>
+            </div>
+
+            <div class="alist">
+
+                <div class="ar">
+                    <div class="ar-body">
+                        <div class="ar-top"><span class="ar-dept">Ministry of Finance</span><span
+                                class="ar-state">Central Govt</span><span class="ar-new">New</span></div>
+                        <div class="ar-title">Amendment to Vivad se Vishwas Scheme — Revised Settlement Guidelines FY
+                            2025-26</div>
+                        <div class="ar-desc">Settlement timelines extended 90 days. All pending disputes eligible for
+                            revised rates. Taxpayers must file Form-1 before April 30, 2025.</div>
+                        <div class="ar-foot"><span class="ar-date">12 Feb 2025</span>
+                            <div class="ar-type">
+                                <div class="dot dc"></div>Circular
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ar">
+                    <div class="ar-body">
+                        <div class="ar-top"><span class="ar-dept">Railway Board</span><span class="ar-state">Central
+                                Govt</span></div>
+                        <div class="ar-title">Train Timetable Summer Revision — Effective 1 April 2025, All 18 Zones
+                        </div>
+                        <div class="ar-desc">43 trains rescheduled, 12 new services added on high-demand corridors.
+                            Check zonal websites for detailed timings.</div>
+                        <div class="ar-foot"><span class="ar-date">10 Feb 2025</span>
+                            <div class="ar-type">
+                                <div class="dot do"></div>Order
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ar">
+                    <div class="ar-body">
+                        <div class="ar-top"><span class="ar-dept">MoHFW</span><span class="ar-state">Central Govt</span>
+                        </div>
+                        <div class="ar-title">National Pulse Polio Immunisation — March 2025 Drive Schedule</div>
+                        <div class="ar-desc">Children 0–5 years to receive OPV drops on March 2. Booths open 7AM–5PM.
+                            District collectors to ensure full coverage.</div>
+                        <div class="ar-foot"><span class="ar-date">08 Feb 2025</span>
+                            <div class="ar-type">
+                                <div class="dot dn"></div>Notice
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ar">
+                    <div class="ar-body">
+                        <div class="ar-top"><span class="ar-dept">CBSE</span><span class="ar-state">Central
+                                Govt</span><span class="ar-new">New</span></div>
+                        <div class="ar-title">Class X & XII Board Exams 2025 — Updated Conduct Regulations</div>
+                        <div class="ar-desc">Calculators banned in all subjects. Centre Superintendent authority
+                            expanded. Unfair means cases processed within 7 working days.</div>
+                        <div class="ar-foot"><span class="ar-date">05 Feb 2025</span>
+                            <div class="ar-type">
+                                <div class="dot dc"></div>Circular
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ar">
+                    <div class="ar-body">
+                        <div class="ar-top"><span class="ar-dept">Dept. of Revenue</span><span class="ar-state">Central
+                                Govt</span></div>
+                        <div class="ar-title">GST Council — Amendment to Rate Schedule Notification 01/2017 CGST</div>
+                        <div class="ar-desc">Rate changes on 24 goods including EVs and solar panels, effective Jan
+                            2025. Taxpayers must update records by March 31.</div>
+                        <div class="ar-foot"><span class="ar-date">03 Feb 2025</span>
+                            <div class="ar-type">
+                                <div class="dot da"></div>Amendment
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ar">
+                    <div class="ar-body">
+                        <div class="ar-top"><span class="ar-dept">UPSC</span><span class="ar-state">Central Govt</span>
+                        </div>
+                        <div class="ar-title">Civil Services (Main) 2024 — Personality Test Schedule & Venue Details
+                        </div>
+                        <div class="ar-desc">Interviews Feb 17 – Apr 18, 2025 at UPSC Bhavan, New Delhi. Original photo
+                            ID mandatory. E-Admit Cards at upsc.gov.in.</div>
+                        <div class="ar-foot"><span class="ar-date">01 Feb 2025</span>
+                            <div class="ar-type">
+                                <div class="dot dn"></div>Notice
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ar">
+                    <div class="ar-body">
+                        <div class="ar-top"><span class="ar-dept">MeitY</span><span class="ar-state">Central Govt</span>
+                        </div>
+                        <div class="ar-title">AI Governance Framework — Draft Circular for Public Consultation</div>
+                        <div class="ar-desc">Framework covers transparency norms, mandatory disclosures for high-risk AI
+                            and grievance mechanisms. Comments open until March 15.</div>
+                        <div class="ar-foot"><span class="ar-date">28 Jan 2025</span>
+                            <div class="ar-type">
+                                <div class="dot dc"></div>Draft Circular
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ar">
+                    <div class="ar-body">
+                        <div class="ar-top"><span class="ar-dept">Govt of Maharashtra</span><span
+                                class="ar-state">Maharashtra</span></div>
+                        <div class="ar-title">Maharashtra Budget 2025-26 — Key Allocations & Infrastructure Plans</div>
+                        <div class="ar-desc">₹6.12 lakh crore total. ₹80,000 crore for roads and metro. Women
+                            entrepreneur credit scheme at 4% subsidised interest.</div>
+                        <div class="ar-foot"><span class="ar-date">27 Jan 2025</span>
+                            <div class="ar-type">
+                                <div class="dot dc"></div>Budget
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ar">
+                    <div class="ar-body">
+                        <div class="ar-top"><span class="ar-dept">Govt of Karnataka</span><span
+                                class="ar-state">Karnataka</span></div>
+                        <div class="ar-title">Gruha Jyoti — Free 200 Units Power Scheme Extended to March 2026</div>
+                        <div class="ar-desc">1.9 crore households benefiting. Consumers above 200 units billed only for
+                            excess consumption. Scheme renewed without gap.</div>
+                        <div class="ar-foot"><span class="ar-date">25 Jan 2025</span>
+                            <div class="ar-type">
+                                <div class="dot dn"></div>Notice
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ar">
+                    <div class="ar-body">
+                        <div class="ar-top"><span class="ar-dept">Govt of Tamil Nadu</span><span class="ar-state">Tamil
+                                Nadu</span></div>
+                        <div class="ar-title">Kalaignar Magalir Urimai Thittam — February 2025 Disbursement</div>
+                        <div class="ar-desc">₹1,000 monthly via DBT transferred on Feb 14. New enrollment open until Feb
+                            28 at all Taluk offices.</div>
+                        <div class="ar-foot"><span class="ar-date">22 Jan 2025</span>
+                            <div class="ar-type">
+                                <div class="dot do"></div>Order
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ar">
+                    <div class="ar-body">
+                        <div class="ar-top"><span class="ar-dept">Ministry of Education</span><span
+                                class="ar-state">Central Govt</span></div>
+                        <div class="ar-title">PM SHRI Schools Phase 3 — Selection Criteria & Application Window</div>
+                        <div class="ar-desc">5,000 schools to be upgraded from March 1. Focus on NEP 2020 pedagogy,
+                            modern labs and digital infrastructure.</div>
+                        <div class="ar-foot"><span class="ar-date">20 Jan 2025</span>
+                            <div class="ar-type">
+                                <div class="dot dc"></div>Circular
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ══ RIGHT PANEL ══ -->
+        <div class="right">
+            <div class="hero">
+                <div class="hr1"></div>
+                <div class="hr2"></div>
+                <div class="hr3"></div>
+                <div class="hdots" id="hdots"></div>
+                <div class="htag">IndiaGovToday.app</div>
+                <div class="hh">Stay<br>Informed.<br><em>Always free.</em></div>
+                <div class="hp">Every circular, order &amp; notice from India's central and state governments —
+                    verified, searchable, instant.</div>
+            </div>
+            <div class="sub">
+                <div class="sub-h"><span class="sub-icon">📬</span> Direct notice to your inbox</div>
+                <div class="sub-row">
+                    <input type="email" id="eml" placeholder="your@email.com" />
+                    <button onclick="doSub()">Subscribe Now →</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /* cursor */
+        if (window.matchMedia('(pointer:fine)').matches) {
+            const D = document.getElementById('dot'), R = document.getElementById('ring');
+            let mx = 0, my = 0, rx = 0, ry = 0;
+            document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; D.style.left = mx + 'px'; D.style.top = my + 'px' });
+            (function f() { rx += (mx - rx) * .11; ry += (my - ry) * .11; R.style.left = rx + 'px'; R.style.top = ry + 'px'; requestAnimationFrame(f) })();
+            const big = () => { D.style.width = '15px'; D.style.height = '15px'; R.style.width = '46px'; R.style.height = '46px'; R.style.borderColor = '#FFE500' };
+            const sm = () => { D.style.width = '8px'; D.style.height = '8px'; R.style.width = '32px'; R.style.height = '32px'; R.style.borderColor = 'rgba(255,229,0,.35)' };
+            document.querySelectorAll('a,button,.ar,.rtab,.lo,.fhd-date,.fhd-dept').forEach(el => { el.addEventListener('mouseenter', big); el.addEventListener('mouseleave', sm) });
+        }
+
+        /* floating dots */
+        const hd = document.getElementById('hdots');
+        for (let i = 0; i < 13; i++) {
+            const d = document.createElement('div'); d.className = 'hd';
+            d.style.cssText = `left:${Math.random() * 92}%;top:${Math.random() * 92}%;--d:${4 + Math.random() * 5}s;--dl:${Math.random() * 3.5}s;--x:${(Math.random() - .5) * 18}px;--y2:${(Math.random() - .5) * 16}px;opacity:${.07 + Math.random() * .13}`;
+            hd.appendChild(d);
+        }
+
+        /* stagger rows in */
+        document.querySelectorAll('.ar').forEach((r, i) => setTimeout(() => r.classList.add('in'), 36 + i * 65));
+
+        /* search filter */
+        document.getElementById('q').addEventListener('input', function () {
+            const q = this.value.toLowerCase();
+            document.querySelectorAll('.ar').forEach(r => {
+                r.style.opacity = (!q || r.textContent.toLowerCase().includes(q)) ? '1' : '0.1';
+                r.style.transition = 'opacity .2s';
+            });
+        });
+
+        /* region tabs */
+        function rt(el) { document.querySelectorAll('.rtab').forEach(b => b.classList.remove('on')); el.classList.add('on'); applyF() }
+
+        /* date + dept filter */
+        function applyF() {
+            const dept = document.getElementById('dSel').value.toLowerCase();
+            document.querySelectorAll('.ar').forEach(r => {
+                const ok = !dept || r.textContent.toLowerCase().includes(dept);
+                r.style.opacity = ok ? '1' : '0.1'; r.style.transition = 'opacity .2s';
+            });
+        }
+
+        /* language */
+        function toggleL(e) { e.stopPropagation(); document.getElementById('ld').classList.toggle('open') }
+        document.addEventListener('click', () => document.getElementById('ld').classList.remove('open'));
+        function setL(code, el) {
+            document.getElementById('ll').textContent = code;
+            document.querySelectorAll('.lo').forEach(o => o.classList.remove('on'));
+            el.classList.add('on');
+            document.getElementById('ld').classList.remove('open');
+            const b = document.getElementById('lb');
+            b.style.cssText = 'background:#FFE500;border-color:#FFE500;color:#0A0A0A';
+            setTimeout(() => b.style.cssText = '', 450);
+        }
+
+        /* subscribe */
+        function doSub() {
+            const inp = document.getElementById('eml');
+            if (!inp.value.includes('@')) {
+                inp.style.outline = '2px solid #ef4444';
+                inp.style.animation = 'shk .3s ease';
+                setTimeout(() => { inp.style.outline = ''; inp.style.animation = '' }, 700);
+                return;
+            }
+            const btn = document.querySelector('.sub-row button');
+            btn.textContent = '✓ Subscribed!'; btn.style.background = '#22c55e'; btn.style.color = '#fff';
+            setTimeout(() => { btn.textContent = 'Subscribe Now →'; btn.style.cssText = ''; inp.value = '' }, 2800);
+        }
+        const ss = document.createElement('style');
+        ss.textContent = '@keyframes shk{0%,100%{transform:translateX(0)}30%{transform:translateX(-5px)}70%{transform:translateX(5px)}}';
+        document.head.appendChild(ss);
+    </script>
+</body>
+
+</html>
